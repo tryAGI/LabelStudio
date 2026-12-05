@@ -9,10 +9,16 @@ namespace LabelStudio
     public sealed partial class AllRolesProjectListDmColumnDefaultsExplore
     {
         /// <summary>
-        /// Shared column id order for this surface.
+        /// Column id order for this surface (Managers+ and Reviewers on explore).
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("order")]
         public global::System.Collections.Generic.IList<string>? Order { get; set; }
+
+        /// <summary>
+        /// Explore only. AN is the Annotators own column order; absent or empty inherits order.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("order_by_role")]
+        public global::LabelStudio.AllRolesProjectListDmColumnDefaultsExploreOrderByRole? OrderByRole { get; set; }
 
         /// <summary>
         /// Public organization role to visible column ids.
@@ -30,7 +36,10 @@ namespace LabelStudio
         /// Initializes a new instance of the <see cref="AllRolesProjectListDmColumnDefaultsExplore" /> class.
         /// </summary>
         /// <param name="order">
-        /// Shared column id order for this surface.
+        /// Column id order for this surface (Managers+ and Reviewers on explore).
+        /// </param>
+        /// <param name="orderByRole">
+        /// Explore only. AN is the Annotators own column order; absent or empty inherits order.
         /// </param>
         /// <param name="visible">
         /// Public organization role to visible column ids.
@@ -40,9 +49,11 @@ namespace LabelStudio
 #endif
         public AllRolesProjectListDmColumnDefaultsExplore(
             global::System.Collections.Generic.IList<string>? order,
+            global::LabelStudio.AllRolesProjectListDmColumnDefaultsExploreOrderByRole? orderByRole,
             global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.IList<string>>? visible)
         {
             this.Order = order;
+            this.OrderByRole = orderByRole;
             this.Visible = visible;
         }
 
