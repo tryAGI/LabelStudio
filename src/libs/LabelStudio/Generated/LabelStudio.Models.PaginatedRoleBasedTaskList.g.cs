@@ -25,22 +25,20 @@ namespace LabelStudio
         public required int Total { get; set; }
 
         /// <summary>
-        /// Total number of annotations<br/>
+        /// Total number of annotations. With `fields=status` or `fields=results`, returned on the first page only<br/>
         /// Example: 456
         /// </summary>
         /// <example>456</example>
         [global::System.Text.Json.Serialization.JsonPropertyName("total_annotations")]
-        [global::System.Text.Json.Serialization.JsonRequired]
-        public required int TotalAnnotations { get; set; }
+        public int? TotalAnnotations { get; set; }
 
         /// <summary>
-        /// Total number of predictions<br/>
+        /// Total number of predictions. With `fields=status` or `fields=results`, returned on the first page only<br/>
         /// Example: 78
         /// </summary>
         /// <example>78</example>
         [global::System.Text.Json.Serialization.JsonPropertyName("total_predictions")]
-        [global::System.Text.Json.Serialization.JsonRequired]
-        public required int TotalPredictions { get; set; }
+        public int? TotalPredictions { get; set; }
 
         /// <summary>
         /// Additional properties that are not explicitly defined in the schema
@@ -57,11 +55,11 @@ namespace LabelStudio
         /// Example: 123
         /// </param>
         /// <param name="totalAnnotations">
-        /// Total number of annotations<br/>
+        /// Total number of annotations. With `fields=status` or `fields=results`, returned on the first page only<br/>
         /// Example: 456
         /// </param>
         /// <param name="totalPredictions">
-        /// Total number of predictions<br/>
+        /// Total number of predictions. With `fields=status` or `fields=results`, returned on the first page only<br/>
         /// Example: 78
         /// </param>
 #if NET7_0_OR_GREATER
@@ -70,8 +68,8 @@ namespace LabelStudio
         public PaginatedRoleBasedTaskList(
             global::System.Collections.Generic.IList<global::LabelStudio.RoleBasedTask> tasks,
             int total,
-            int totalAnnotations,
-            int totalPredictions)
+            int? totalAnnotations,
+            int? totalPredictions)
         {
             this.Tasks = tasks ?? throw new global::System.ArgumentNullException(nameof(tasks));
             this.Total = total;

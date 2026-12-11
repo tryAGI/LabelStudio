@@ -936,6 +936,8 @@ paths:
                 Response:
                   summary: response
                   value:
+                    asked_dimensions:
+                      - bboxes
                     completed_by: 1
                     created_ago: ''
                     created_at: '2024-06-18T23:45:46.048490Z'
@@ -1005,6 +1007,8 @@ paths:
                 Response:
                   summary: response
                   value:
+                    asked_dimensions:
+                      - bboxes
                     completed_by: 1
                     created_ago: ''
                     created_at: '2024-06-18T23:45:46.048490Z'
@@ -1391,8 +1395,34 @@ paths:
       x-fern-sdk-method-name: update
   /api/blueprints/{share_id}/create-project:
     get:
-      description: Create a new project from an existing blueprint. On success, user is redirected to the new project with a 302.
+      description: Render a CSRF-protected confirmation page for creating a project from a blueprint, or redirect unauthenticated visitors to trial signup. Never mutates server state.
       operationId: api_blueprints_create_project_retrieve
+      parameters:
+        - description: Blueprint share ID
+          in: path
+          name: share_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: HTML confirmation page with CSRF form
+        '302':
+          description: Redirect unauthenticated user to trial signup
+        '403':
+          description: Permission denied
+        '404':
+          description: Blueprint not found
+      security:
+        - {}
+      summary: Confirm creating project from blueprint
+      tags:
+        - Blueprints
+      x-fern-audiences:
+        - internal
+    post:
+      description: Create a new project from an existing blueprint. Requires a valid CSRF token and redirects to the new project with a 302.
+      operationId: api_blueprints_create_project_create
       parameters:
         - description: Blueprint share ID
           in: path
@@ -1403,6 +1433,8 @@ paths:
       responses:
         '302':
           description: Redirect to new project
+        '403':
+          description: CSRF validation failed or permission denied
         '404':
           description: Blueprint not found
       security:
@@ -1800,6 +1832,70 @@ paths:
         - public
       x-fern-sdk-group-name: users
       x-fern-sdk-method-name: update_current_user
+  /api/current-user/acting-role:
+    delete:
+      description: Go back to your own role.
+      operationId: api_current_user_acting_role_destroy
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActingRole'
+          description: ''
+      security:
+        - Token: []
+      summary: Stop acting as a role
+      tags:
+        - Users
+      x-fern-audiences:
+        - internal
+    get:
+      description: Your stored role, the role you act as, and the roles you may act as.
+      operationId: api_current_user_acting_role_retrieve
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActingRole'
+          description: ''
+      security:
+        - Token: []
+      summary: Get acting role
+      tags:
+        - Users
+      x-fern-audiences:
+        - internal
+    post:
+      description: Act as a lower role in your active organization. Replaces the role you act as now.
+      operationId: api_current_user_acting_role_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActingRoleStartRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActingRoleStartRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActingRoleStartRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActingRole'
+          description: ''
+      security:
+        - Token: []
+      summary: Start acting as a role
+      tags:
+        - Users
+      x-fern-audiences:
+        - internal
   /api/current-user/hotkeys/:
     get:
       description: Retrieve the current user’s account hotkeys, or their stored personal override for the optional project scope.
@@ -3905,6 +4001,33 @@ paths:
         - internal
       x-fern-sdk-group-name: interfaces
       x-fern-sdk-method-name: classic_replacements
+  /api/interfaces/deprecation-diagnostics/:
+    get:
+      description: |-
+        <Card href="https://humansignal.com/goenterprise">
+                <img style="pointer-events: none; margin-left: 0px; margin-right: 0px;" src="https://docs.humansignal.com/images/badge.svg" alt="Label Studio Enterprise badge"/>
+                <p style="margin-top: 10px; font-size: 14px;">
+                    This endpoint is not available in Label Studio Community Edition. [Learn more about Label Studio Enterprise](https://humansignal.com/goenterprise)
+                </p>
+            </Card>
+        Read-only inventory of saved Interfaces, active Projects, and Blueprints in the current organization that still rely on the Era-1 compatibility contract.
+      operationId: api_interfaces_deprecation_diagnostics_retrieve
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeprecationDiagnosticsResponse'
+          description: ''
+      security:
+        - Token: []
+      summary: ✨ Inspect Era-1 interface deprecation readiness
+      tags:
+        - Interfaces
+      x-fern-audiences:
+        - internal
+      x-fern-sdk-group-name: interfaces
+      x-fern-sdk-method-name: deprecation_diagnostics
   /api/interfaces/{id}/:
     delete:
       description: |-
@@ -4440,7 +4563,11 @@ paths:
         required: true
       responses:
         '200':
-          description: Invite sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendInviteResponse'
+          description: Invite sent. skipped_user_ids lists invitees who were not added to the requested projects because they must verify their identity first.
         '403':
           description: Organization does not allow to invite people
       security:
@@ -6147,6 +6274,48 @@ paths:
       security:
         - Token: []
       summary: ✨ Update learner progress on a learning resource
+      tags:
+        - Learning Resources
+  /api/learning-resources/{id}/project-assignment-preview/:
+    post:
+      description: |-
+        <Card href="https://humansignal.com/goenterprise">
+                <img style="pointer-events: none; margin-left: 0px; margin-right: 0px;" src="https://docs.humansignal.com/images/badge.svg" alt="Label Studio Enterprise badge"/>
+                <p style="margin-top: 10px; font-size: 14px;">
+                    This endpoint is not available in Label Studio Community Edition. [Learn more about Label Studio Enterprise](https://humansignal.com/goenterprise)
+                </p>
+            </Card>
+        Read-only. Returns one row per selected project (by title, capped; see total) and says whether assigning this course would turn Courses on there and so hide its written instructions (switch_with_instructions), turn Courses on with nothing to hide (switch_empty), or change nothing (already_on). Assigning a course always turns Courses on for the project. The preview lets the UI say what that costs; it changes nothing and the assignment endpoints never depend on it: assigning through the API or SDK is silent and turns Courses on for the project. Projects of other organizations or that the caller cannot access are left out.
+      operationId: api_learning_resources_project_assignment_preview_create
+      parameters:
+        - description: A unique integer value identifying this learning resource.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentPreviewRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignmentPreviewRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignmentPreviewRequestRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentPreviewResponse'
+          description: ''
+      security:
+        - Token: []
+      summary: ✨ Preview what assigning a learning resource does to projects
       tags:
         - Learning Resources
   /api/learning-resources/{id}/project-assignments/:
@@ -13526,6 +13695,12 @@ paths:
         Paginated, sortable member performance rows for annotation/review tables.
       operationId: api_projects_stats_member_performance_rows_retrieve
       parameters:
+        - description: End of the date range (ISO 8601, inclusive). Pass together with <code>start</code>.
+          in: query
+          name: end
+          schema:
+            format: date-time
+            type: string
         - in: path
           name: id
           required: true
@@ -13551,6 +13726,12 @@ paths:
           name: page_size
           schema:
             type: integer
+        - description: 'Start of the date range (ISO 8601, inclusive). Pass together with <code>end</code>. Each metric is dated like Analytics &gt; Member Performance: annotation work by the last submit or update, review work by the review, time by when it was spent. Agreement and evaluation metrics are all-time.'
+          in: query
+          name: start
+          schema:
+            format: date-time
+            type: string
         - description: 'Which table to load: "annotations" or "reviews".'
           in: query
           name: table
@@ -13603,6 +13784,12 @@ paths:
         Footer / Total aggregates for annotation or review member tables. Use with paginated <code>member_performance_rows</code>.
       operationId: api_projects_stats_member_performance_summary_retrieve
       parameters:
+        - description: End of the date range (ISO 8601, inclusive). Pass together with <code>start</code>.
+          in: query
+          name: end
+          schema:
+            format: date-time
+            type: string
         - in: path
           name: id
           required: true
@@ -13612,6 +13799,12 @@ paths:
           in: query
           name: ids
           schema:
+            type: string
+        - description: 'Start of the date range (ISO 8601, inclusive). Pass together with <code>end</code>. Each metric is dated like Analytics &gt; Member Performance: annotation work by the last submit or update, review work by the review, time by when it was spent. Agreement and evaluation metrics are all-time.'
+          in: query
+          name: start
+          schema:
+            format: date-time
             type: string
         - description: 'Which table: "annotations" or "reviews".'
           in: query
@@ -14825,6 +15018,46 @@ paths:
       security:
         - Token: []
       summary: ✨ Assign a learning resource to a project
+      tags:
+        - Learning Resources
+  /api/projects/{project_pk}/learning-assignments/courses-enabled/:
+    patch:
+      description: |-
+        <Card href="https://humansignal.com/goenterprise">
+                <img style="pointer-events: none; margin-left: 0px; margin-right: 0px;" src="https://docs.humansignal.com/images/badge.svg" alt="Label Studio Enterprise badge"/>
+                <p style="margin-top: 10px; font-size: 14px;">
+                    This endpoint is not available in Label Studio Community Edition. [Learn more about Label Studio Enterprise](https://humansignal.com/goenterprise)
+                </p>
+            </Card>
+        When Courses are on, Annotation and Reviewer Instructions are hidden from annotators and reviewers and published assigned courses are shown instead. The instruction content is never changed. Assigning a course to a project always turns Courses on automatically. When Courses are off, no assigned course gates or is offered on the project; the assignments are kept and apply again when Courses are turned back on.
+      operationId: api_projects_learning_assignments_courses_enabled_partial_update
+      parameters:
+        - in: path
+          name: project_pk
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectCoursesEnabledRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectCoursesEnabledRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectCoursesEnabledRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectCoursesEnabled'
+          description: ''
+      security:
+        - Token: []
+      summary: ✨ Turn Courses on or off for a project
       tags:
         - Learning Resources
   /api/projects/{project_pk}/learning-assignments/reorder/:
@@ -22048,14 +22281,18 @@ paths:
         - **Admin/Owner**: Full task details with all annotations, reviews, and metadata
         - **Reviewer**: Task details optimized for review workflow
         - **Annotator**: Task details filtered to show only user's own annotations and assignments
+
+        To poll large projects, use `fields=status` (or `fields=results`) with a large `page_size` and `project` (not `view`: the filters stored on a view replace `query`). Always request `page=1` with a `query` filter on `filter:tasks:id` `greater` than the last id returned, and stop when a page comes back empty (the server may cap `page_size`, so a short page is not the end). Add `filter:tasks:updated_at` filters (`greater_or_equal` / `less`) to fetch only tasks changed in a time window; start each window slightly before the previous one ended and deduplicate by id, since timestamps are set before the write commits. Deleted tasks never appear in such a window. A page-number scan ends with a 404 for the page after the last. Servers without the presets treat `fields=status` / `fields=results` as `task_only`, which has no `annotations` key.
       operationId: api_tasks_list
       parameters:
-        - description: Set to "all" if you want to include annotations and predictions in the response. Defaults to task_only
+        - description: Which task fields to return. Defaults to `task_only` (task fields, no annotations). `all` adds annotations, predictions, drafts and every Data Manager column. `status` returns only `id`, `created_at`, `updated_at` and per annotation `id`, `completed_by` (user id), `was_cancelled`, with `data` always `{}`. `results` adds task `data` and per annotation `created_at` and `result`. `status` and `results` allow larger pages (up to 5000 and 200 by default), return `total_annotations`/`total_predictions` on the first page only, and reject `review` and `with_comment`. `results` resolves storage URIs like `all` does; pass `resolve_uri=false` to skip that when the raw URIs are enough
           in: query
           name: fields
           schema:
             enum:
               - all
+              - results
+              - status
               - task_only
             type: string
         - description: Specify which fields to include in the response
@@ -22314,7 +22551,9 @@ paths:
                 Response:
                   summary: response
                   value:
-                    - completed_by: 1
+                    - asked_dimensions:
+                        - bboxes
+                      completed_by: 1
                       created_ago: ''
                       created_at: '2024-06-18T23:45:46.048490Z'
                       created_username: ''
@@ -22386,6 +22625,8 @@ paths:
                 Response:
                   summary: response
                   value:
+                    asked_dimensions:
+                      - bboxes
                     completed_by: 1
                     created_ago: ''
                     created_at: '2024-06-18T23:45:46.048490Z'
@@ -22474,6 +22715,43 @@ paths:
         - public
       x-fern-sdk-group-name: tasks
       x-fern-sdk-method-name: create_event
+  /api/tasks/{id}/people/:
+    get:
+      description: 'Everyone behind one people column of the Data Manager for a task: annotators (who annotated or is assigned), reviewers (who reviewed or is assigned) or comment authors. The Data Manager task list returns only the first of them per task; this returns all, in the same shape.'
+      operationId: api_tasks_people_retrieve
+      parameters:
+        - description: Task ID
+          in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - description: Which people to list
+          in: query
+          name: kind
+          required: true
+          schema:
+            enum:
+              - annotators
+              - comment_authors
+              - reviewers
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPeople'
+          description: ''
+      security:
+        - Token: []
+      summary: List the people of a task
+      tags:
+        - Tasks
+      x-fern-audiences:
+        - internal
+      x-fern-sdk-group-name: tasks
+      x-fern-sdk-method-name: list_people
   /api/token/:
     get:
       description: List all API tokens for the current user.
@@ -23925,16 +24203,69 @@ components:
           minLength: 1
           type: string
         region:
-          description: The AWS region for the Lambda function. Uses default if not provided.
+          description: Ignored. The Lambda region is the server-configured custom-metric region.
           nullable: true
           type: string
         role:
-          description: The AWS IAM role ARN for the Lambda function. Uses default if not provided.
+          description: Ignored. The Lambda execution role is the server-configured custom-metric role.
           nullable: true
           type: string
       required:
         - code
       type: object
+    ActingRole:
+      properties:
+        acting_role:
+          description: Role the user acts as, or null
+          nullable: true
+          type: string
+        allowed_roles:
+          description: Roles the user may act as; empty when they may not act
+          items:
+            type: string
+          type: array
+        real_role:
+          description: Stored organization role of the user
+          nullable: true
+          type: string
+        started_at:
+          description: When acting started, or null
+          format: date-time
+          nullable: true
+          type: string
+      required:
+        - acting_role
+        - allowed_roles
+        - real_role
+        - started_at
+      type: object
+    ActingRoleStartRequest:
+      properties:
+        role:
+          allOf:
+            - $ref: '#/components/schemas/ActingRoleStartRoleEnum'
+          description: |-
+            Role to act as
+
+            * `AD` - Administrator
+            * `MA` - Manager
+            * `RE` - Reviewer
+            * `AN` - Annotator
+      required:
+        - role
+      type: object
+    ActingRoleStartRoleEnum:
+      description: |-
+        * `AD` - Administrator
+        * `MA` - Manager
+        * `RE` - Reviewer
+        * `AN` - Annotator
+      enum:
+        - AD
+        - MA
+        - RE
+        - AN
+      type: string
     ActionsEnum:
       description: |-
         * `PROJECT_CREATED` - PROJECT_CREATED
@@ -24331,6 +24662,10 @@ components:
           description: Dict of weights for each control tag in metric calculation. Keys are control tag names from the labeling config. At least one tag must have a non-zero overall weight.
           nullable: true
           type: object
+        courses_enabled:
+          description: Courses replace Annotation and Reviewer Instructions on this project. Changed through the learning-assignments courses-enabled endpoint.
+          readOnly: true
+          type: boolean
         created_at:
           format: date-time
           readOnly: true
@@ -24347,6 +24682,15 @@ components:
           type: string
         custom_interface_params:
           nullable: true
+        custom_interface_runtime_contract_era:
+          description: Runtime contract era for the project custom interface (defaults to 1 when unstamped).
+          nullable: true
+          readOnly: true
+          type: integer
+        custom_interface_uses_partial_scope:
+          description: Whether the saved interface code reads the partialScope prop, so it can ask only the questions in a partial annotation's scope.
+          readOnly: true
+          type: boolean
         custom_script:
           description: Plugins
           type: string
@@ -24370,7 +24714,7 @@ components:
           type: string
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -24378,10 +24722,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -24395,10 +24748,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -24431,6 +24793,14 @@ components:
           description: Honeypot annotation number in project
           readOnly: true
           type: integer
+        has_annotation_instructions:
+          description: Annotation Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
+        has_review_instructions:
+          description: Review Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
         id:
           readOnly: true
           type: integer
@@ -24467,8 +24837,34 @@ components:
           description: Labeling Configuration
           nullable: true
           type: string
+        low_agreement_dimensions:
+          description: Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+          items:
+            maxLength: 255
+            type: string
+          type: array
+        low_agreement_partial_annotations:
+          default: true
+          description: 'On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.'
+          type: boolean
+        low_agreement_source:
+          allOf:
+            - $ref: '#/components/schemas/LowAgreementSourceEnum'
+          default: overall
+          description: |-
+            Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.
+
+            * `overall` - Overall agreement
+            * `any_dimension` - Any dimension
+            * `specific_dimensions` - Specific dimensions
         max_additional_annotators_assignable:
           description: Maximum additional annotators
+          nullable: true
+          type: integer
+        max_extra_annotations:
+          description: Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+          maximum: 2147483647
+          minimum: 1
           nullable: true
           type: integer
         maximum_annotations:
@@ -24654,7 +25050,7 @@ components:
           type: integer
         title:
           description: Project Name
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -24685,11 +25081,16 @@ components:
         - collection_mode
         - config_has_control_tags
         - config_suitable_for_bulk_annotation
+        - courses_enabled
         - created_at
+        - custom_interface_runtime_contract_era
+        - custom_interface_uses_partial_scope
         - data_types
         - description_short
         - finished_task_number
         - ground_truth_number
+        - has_annotation_instructions
+        - has_review_instructions
         - id
         - internal_description
         - internal_description_short
@@ -24786,6 +25187,13 @@ components:
         Note: The 'state' field will be populated from the queryset annotation
         if present, preventing N+1 queries. Use .with_state() on your queryset.
       properties:
+        asked_dimensions:
+          description: Names of the dimensions the annotator was asked, for a partial annotation. Null for a full annotation
+          items:
+            type: string
+          nullable: true
+          readOnly: true
+          type: array
         bulk_created:
           description: Annotation was created in bulk mode
           nullable: true
@@ -24891,6 +25299,7 @@ components:
           description: User skipped the task
           type: boolean
       required:
+        - asked_dimensions
         - created_ago
         - created_at
         - created_username
@@ -25053,6 +25462,11 @@ components:
         control which fields are displayed, and whether to replace simple
         values with complex, nested serializations
       properties:
+        acting_role:
+          description: Role the user acted as when making this change; empty for normal work
+          maxLength: 2
+          nullable: true
+          type: string
         action:
           allOf:
             - $ref: '#/components/schemas/AnnotationHistoryActionEnum'
@@ -25386,6 +25800,73 @@ components:
         - flex
         - viewonly
       type: string
+    AssignmentPreviewCounts:
+      properties:
+        already_on:
+          type: integer
+        switch_empty:
+          type: integer
+        switch_with_instructions:
+          type: integer
+      required:
+        - already_on
+        - switch_empty
+        - switch_with_instructions
+      type: object
+    AssignmentPreviewProject:
+      properties:
+        has_annotation_instructions:
+          type: boolean
+        has_review_instructions:
+          type: boolean
+        id:
+          type: integer
+        state:
+          description: 'One of switch_with_instructions, switch_empty, already_on. switch_with_instructions: Courses off and written instructions (assigning turns Courses on and hides them). switch_empty: Courses off and no written instructions (assigning turns Courses on). already_on: Courses on (nothing changes).'
+          type: string
+        title:
+          type: string
+      required:
+        - has_annotation_instructions
+        - has_review_instructions
+        - id
+        - state
+        - title
+      type: object
+    AssignmentPreviewRequestRequest:
+      description: Same body as the bulk assignment, so the preview describes exactly what the assignment would do.
+      properties:
+        project_ids:
+          items:
+            minimum: 1
+            type: integer
+          type: array
+      required:
+        - project_ids
+      type: object
+    AssignmentPreviewResponse:
+      properties:
+        already_assigned:
+          description: Selected projects that already have this course
+          type: integer
+        counts:
+          allOf:
+            - $ref: '#/components/schemas/AssignmentPreviewCounts'
+          description: Projects per state, over every project, not just the rows
+        projects:
+          description: One row per project that would get the course, by title (capped; see total)
+          items:
+            $ref: '#/components/schemas/AssignmentPreviewProject'
+          type: array
+        total:
+          description: Projects that would get the course; more than len(projects) if capped
+          type: integer
+      required:
+        - already_assigned
+        - counts
+        - projects
+        - total
+      type: object
     AssignmentSettings:
       properties:
         id:
@@ -25440,8 +25921,8 @@ components:
           readOnly: true
           type: integer
         title:
-          description: Project name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Project name. Must be between 3 and 100 characters long.
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -26553,8 +27034,8 @@ components:
           readOnly: true
           type: integer
         title:
-          description: Blueprint name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Blueprint name. Must be between 3 and 100 characters long.
+          maxLength: 100
           nullable: true
           type: string
         updated_at:
@@ -26594,8 +27075,8 @@ components:
           readOnly: true
           type: integer
         title:
-          description: Blueprint name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Blueprint name. Must be between 3 and 100 characters long.
+          maxLength: 100
           nullable: true
           type: string
       required:
@@ -26627,8 +27108,8 @@ components:
           type: array
           writeOnly: true
         title:
-          description: Blueprint name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Blueprint name. Must be between 3 and 100 characters long.
+          maxLength: 100
           nullable: true
           type: string
       required:
@@ -28471,6 +28952,98 @@ components:
         - AN
         - 'NO'
       type: string
+    DeprecationDiagnosticResource:
+      properties:
+        id:
+          type: integer
+        legacy_aliases:
+          items:
+            type: string
+          type: array
+        organization_id:
+          nullable: true
+          type: integer
+        runtime_contract_era:
+          type: integer
+        style_hazards:
+          items:
+            type: string
+          type: array
+        title:
+          type: string
+        unstamped:
+          type: boolean
+      required:
+        - id
+        - legacy_aliases
+        - organization_id
+        - runtime_contract_era
+        - style_hazards
+        - title
+        - unstamped
+      type: object
+    DeprecationDiagnosticSummary:
+      properties:
+        current_era:
+          type: integer
+        era1_blueprints:
+          type: integer
+        era1_interfaces:
+          type: integer
+        era1_projects:
+          type: integer
+        era2_blueprints:
+          type: integer
+        era2_interfaces:
+          type: integer
+        era2_projects:
+          type: integer
+        recommended_min_onprem_releases:
+          type: integer
+        shim_counts:
+          additionalProperties:
+            type: integer
+          type: object
+        total_era1_resources:
+          type: integer
+      required:
+        - current_era
+        - era1_blueprints
+        - era1_interfaces
+        - era1_projects
+        - era2_blueprints
+        - era2_interfaces
+        - era2_projects
+        - recommended_min_onprem_releases
+        - shim_counts
+        - total_era1_resources
+      type: object
+    DeprecationDiagnosticsResponse:
+      properties:
+        blueprints:
+          items:
+            $ref: '#/components/schemas/DeprecationDiagnosticResource'
+          type: array
+        interfaces:
+          items:
+            $ref: '#/components/schemas/DeprecationDiagnosticResource'
+          type: array
+        organization_id:
+          nullable: true
+          type: integer
+        projects:
+          items:
+            $ref: '#/components/schemas/DeprecationDiagnosticResource'
+          type: array
+        summary:
+          $ref: '#/components/schemas/DeprecationDiagnosticSummary'
+      required:
+        - blueprints
+        - interfaces
+        - organization_id
+        - projects
+        - summary
+      type: object
     Dimension:
       description: |-
         Serializer for Dimension model.
@@ -29096,11 +29669,11 @@ components:
           minLength: 1
           type: string
         project:
-          description: The GCP project ID. Uses default if not provided.
+          description: Ignored. The Cloud Function project is the server-configured custom-metric project.
           nullable: true
           type: string
         region:
-          description: The GCP region for the Cloud Function. Uses default if not provided.
+          description: Ignored. The Cloud Function region is the server-configured custom-metric region.
           nullable: true
           type: string
       required:
@@ -31345,7 +31918,7 @@ components:
     LSEJWTSettings:
       properties:
         api_token_ttl_days:
-          maximum: 73000
+          maximum: 366
           minimum: 1
           type: integer
         api_tokens_enabled:
@@ -31361,7 +31934,7 @@ components:
     LSEJWTSettingsRequest:
       properties:
         api_token_ttl_days:
-          maximum: 73000
+          maximum: 366
           minimum: 1
           type: integer
         api_tokens_enabled:
@@ -32201,12 +32774,15 @@ components:
           readOnly: true
           type: object
         learner_count:
+          nullable: true
           readOnly: true
           type: integer
         learners_completed_count:
+          nullable: true
           readOnly: true
           type: integer
         learners_started_count:
+          nullable: true
           readOnly: true
           type: integer
         module_count:
@@ -32836,6 +33412,16 @@ components:
       required:
         - project
       type: object
+    LowAgreementSourceEnum:
+      description: |-
+        * `overall` - Overall agreement
+        * `any_dimension` - Any dimension
+        * `specific_dimensions` - Specific dimensions
+      enum:
+        - overall
+        - any_dimension
+        - specific_dimensions
+      type: string
     LseAnnotationFilterOptions:
       properties:
         ground_truth:
@@ -33166,6 +33752,10 @@ components:
           default: 0
           readOnly: true
           type: integer
+        runtime_contract_era:
+          description: Runtime contract era stamped on this interface (defaults to 1 when unstamped).
+          readOnly: true
+          type: integer
         scenarios:
           nullable: true
           type: string
@@ -33190,6 +33780,7 @@ components:
         - id
         - is_system
         - projects_count
+        - runtime_contract_era
         - title
         - updated_at
       type: object
@@ -33345,6 +33936,10 @@ components:
           minimum: 0
           nullable: true
           type: integer
+        runtime_contract_era:
+          description: Runtime contract era stamped on this interface (defaults to 1 when unstamped).
+          readOnly: true
+          type: integer
         title:
           maxLength: 500
           type: string
@@ -33375,6 +33970,7 @@ components:
         - id
         - is_system
         - projects_count
+        - runtime_contract_era
         - title
         - updated_at
         - versions
@@ -33865,6 +34461,10 @@ components:
           description: Dict of weights for each control tag in metric calculation. Keys are control tag names from the labeling config. At least one tag must have a non-zero overall weight.
           nullable: true
           type: object
+        courses_enabled:
+          description: Courses replace Annotation and Reviewer Instructions on this project. Changed through the learning-assignments courses-enabled endpoint.
+          readOnly: true
+          type: boolean
         created_at:
           format: date-time
           readOnly: true
@@ -33881,6 +34481,15 @@ components:
           type: string
         custom_interface_params:
           nullable: true
+        custom_interface_runtime_contract_era:
+          description: Runtime contract era for the project custom interface (defaults to 1 when unstamped).
+          nullable: true
+          readOnly: true
+          type: integer
+        custom_interface_uses_partial_scope:
+          description: Whether the saved interface code reads the partialScope prop, so it can ask only the questions in a partial annotation's scope.
+          readOnly: true
+          type: boolean
         custom_script:
           description: Plugins
           type: string
@@ -33904,7 +34513,7 @@ components:
           readOnly: true
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -33912,10 +34521,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -33929,10 +34547,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -33965,6 +34592,14 @@ components:
           description: Honeypot annotation number in project
           readOnly: true
           type: integer
+        has_annotation_instructions:
+          description: Annotation Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
+        has_review_instructions:
+          description: Review Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
         id:
           readOnly: true
           type: integer
@@ -33993,8 +34628,34 @@ components:
           description: Labeling Configuration
           nullable: true
           type: string
+        low_agreement_dimensions:
+          description: Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+          items:
+            maxLength: 255
+            type: string
+          type: array
+        low_agreement_partial_annotations:
+          default: true
+          description: 'On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.'
+          type: boolean
+        low_agreement_source:
+          allOf:
+            - $ref: '#/components/schemas/LowAgreementSourceEnum'
+          default: overall
+          description: |-
+            Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.
+
+            * `overall` - Overall agreement
+            * `any_dimension` - Any dimension
+            * `specific_dimensions` - Specific dimensions
         max_additional_annotators_assignable:
           description: Maximum additional annotators
+          nullable: true
+          type: integer
+        max_extra_annotations:
+          description: Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+          maximum: 2147483647
+          minimum: 1
           nullable: true
           type: integer
         maximum_annotations:
@@ -34175,7 +34836,7 @@ components:
           type: integer
         title:
           description: Project Name
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -34206,11 +34867,16 @@ components:
         - collection_mode
         - config_has_control_tags
         - config_suitable_for_bulk_annotation
+        - courses_enabled
         - created_at
+        - custom_interface_runtime_contract_era
+        - custom_interface_uses_partial_scope
         - data_types
         - dm_column_access
         - finished_task_number
         - ground_truth_number
+        - has_annotation_instructions
+        - has_review_instructions
         - id
         - internal_description
         - is_dimensions_enabled
@@ -34375,6 +35041,11 @@ components:
           type: string
         custom_interface_params:
           nullable: true
+        custom_interface_runtime_contract_era:
+          description: Runtime contract era for the project custom interface (defaults to 1 when unstamped).
+          nullable: true
+          readOnly: true
+          type: integer
         description:
           description: Description (Public)
           nullable: true
@@ -34384,7 +35055,7 @@ components:
           readOnly: true
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -34392,10 +35063,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -34409,10 +35089,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -34575,7 +35264,7 @@ components:
           nullable: true
         title:
           description: Project Title
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -34604,6 +35293,7 @@ components:
         - config_has_control_tags
         - config_suitable_for_bulk_annotation
         - created_at
+        - custom_interface_runtime_contract_era
         - dm_column_access
         - finished_task_number
         - ground_truth_number
@@ -34680,7 +35370,7 @@ components:
           type: string
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -34688,10 +35378,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -34705,10 +35404,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -34833,7 +35541,7 @@ components:
           type: string
         title:
           description: Project Title
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -34974,6 +35682,10 @@ components:
           description: Dict of weights for each control tag in metric calculation. Keys are control tag names from the labeling config. At least one tag must have a non-zero overall weight.
           nullable: true
           type: object
+        courses_enabled:
+          description: Courses replace Annotation and Reviewer Instructions on this project. Changed through the learning-assignments courses-enabled endpoint.
+          readOnly: true
+          type: boolean
         created_at:
           format: date-time
           readOnly: true
@@ -34990,6 +35702,15 @@ components:
           type: string
         custom_interface_params:
           nullable: true
+        custom_interface_runtime_contract_era:
+          description: Runtime contract era for the project custom interface (defaults to 1 when unstamped).
+          nullable: true
+          readOnly: true
+          type: integer
+        custom_interface_uses_partial_scope:
+          description: Whether the saved interface code reads the partialScope prop, so it can ask only the questions in a partial annotation's scope.
+          readOnly: true
+          type: boolean
         custom_script:
           description: Plugins
           type: string
@@ -35013,7 +35734,7 @@ components:
           readOnly: true
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -35021,10 +35742,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -35038,10 +35768,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -35074,6 +35813,14 @@ components:
           description: Honeypot annotation number in project
           readOnly: true
           type: integer
+        has_annotation_instructions:
+          description: Annotation Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
+        has_review_instructions:
+          description: Review Instructions hold readable content (not empty or only empty HTML)
+          readOnly: true
+          type: boolean
         id:
           readOnly: true
           type: integer
@@ -35102,8 +35849,34 @@ components:
           description: Labeling Configuration
           nullable: true
           type: string
+        low_agreement_dimensions:
+          description: Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+          items:
+            maxLength: 255
+            type: string
+          type: array
+        low_agreement_partial_annotations:
+          default: true
+          description: 'On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.'
+          type: boolean
+        low_agreement_source:
+          allOf:
+            - $ref: '#/components/schemas/LowAgreementSourceEnum'
+          default: overall
+          description: |-
+            Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.
+
+            * `overall` - Overall agreement
+            * `any_dimension` - Any dimension
+            * `specific_dimensions` - Specific dimensions
         max_additional_annotators_assignable:
           description: Maximum additional annotators
+          nullable: true
+          type: integer
+        max_extra_annotations:
+          description: Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+          maximum: 2147483647
+          minimum: 1
           nullable: true
           type: integer
         maximum_annotations:
@@ -35302,7 +36075,7 @@ components:
           type: integer
         title:
           description: Project Name
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -35333,11 +36106,16 @@ components:
         - collection_mode
         - config_has_control_tags
         - config_suitable_for_bulk_annotation
+        - courses_enabled
         - created_at
+        - custom_interface_runtime_contract_era
+        - custom_interface_uses_partial_scope
         - data_types
         - dm_column_access
         - finished_task_number
         - ground_truth_number
+        - has_annotation_instructions
+        - has_review_instructions
         - id
         - internal_description
         - is_dimensions_enabled
@@ -38916,18 +39694,16 @@ components:
           example: 123
           type: integer
         total_annotations:
-          description: Total number of annotations
+          description: Total number of annotations. With `fields=status` or `fields=results`, returned on the first page only
           example: 456
           type: integer
         total_predictions:
-          description: Total number of predictions
+          description: Total number of predictions. With `fields=status` or `fields=results`, returned on the first page only
           example: 78
           type: integer
       required:
         - tasks
         - total
-        - total_annotations
-        - total_predictions
       type: object
     PaginatedSeatReportList:
       properties:
@@ -39444,8 +40220,8 @@ components:
           type: array
           writeOnly: true
         title:
-          description: Blueprint name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Blueprint name. Must be between 3 and 100 characters long.
+          maxLength: 100
           nullable: true
           type: string
       type: object
@@ -40619,7 +41395,7 @@ components:
           type: string
         dm_column_defaults:
           additionalProperties: false
-          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+          description: Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
           nullable: true
           properties:
             explore:
@@ -40627,10 +41403,19 @@ components:
               description: Main Data Manager grid.
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -40644,10 +41429,19 @@ components:
               description: Quick View (reserved).
               properties:
                 order:
-                  description: Shared column id order for this surface.
+                  description: Column id order for this surface (Managers+ and Reviewers on explore).
                   items:
                     type: string
                   type: array
+                order_by_role:
+                  additionalProperties: false
+                  description: Explore only. AN is the Annotators own column order; absent or empty inherits order.
+                  properties:
+                    AN:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 visible:
                   additionalProperties:
                     items:
@@ -40686,8 +41480,35 @@ components:
           description: Labeling Configuration
           nullable: true
           type: string
+        low_agreement_dimensions:
+          description: Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+          items:
+            maxLength: 255
+            minLength: 1
+            type: string
+          type: array
+        low_agreement_partial_annotations:
+          default: true
+          description: 'On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.'
+          type: boolean
+        low_agreement_source:
+          allOf:
+            - $ref: '#/components/schemas/LowAgreementSourceEnum'
+          default: overall
+          description: |-
+            Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.
+
+            * `overall` - Overall agreement
+            * `any_dimension` - Any dimension
+            * `specific_dimensions` - Specific dimensions
         max_additional_annotators_assignable:
           description: Maximum additional annotators
+          nullable: true
+          type: integer
+        max_extra_annotations:
+          description: Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+          maximum: 2147483647
+          minimum: 1
           nullable: true
           type: integer
         maximum_annotations:
@@ -40800,7 +41621,7 @@ components:
           type: string
         title:
           description: Project Name
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -41390,6 +42211,12 @@ components:
           type: number
         task:
           type: integer
+      type: object
+    PatchedProjectCoursesEnabledRequest:
+      properties:
+        courses_enabled:
+          description: Courses replace Annotation and Reviewer Instructions on this project
+          type: boolean
       type: object
     PatchedProjectLearningAssignmentRequest:
       properties:
@@ -42481,8 +43308,8 @@ components:
           readOnly: true
           type: integer
         title:
-          description: Project name. Must be between 3 and 50 characters long.
-          maxLength: 50
+          description: Project name. Must be between 3 and 100 characters long.
+          maxLength: 100
           minLength: 3
           nullable: true
           type: string
@@ -42558,6 +43385,14 @@ components:
         - annotations
         - count
       type: object
+    ProjectCoursesEnabled:
+      properties:
+        courses_enabled:
+          description: Courses replace Annotation and Reviewer Instructions on this project
+          type: boolean
+      required:
+        - courses_enabled
+      type: object
     ProjectDuplicateModeEnum:
       description: |-
         * `settings` - Only settings
@@ -42586,7 +43421,7 @@ components:
             * `settings,data` - Settings and tasks
         title:
           description: Project Name
-          maxLength: 50
+          maxLength: 100
           minLength: 3
           type: string
         workspace:
@@ -45525,6 +46360,15 @@ components:
       required:
         - emails
       type: object
+    SendInviteResponse:
+      properties:
+        skipped_user_ids:
+          items:
+            type: integer
+          type: array
+      required:
+        - skipped_user_ids
+      type: object
     SerializationOption:
       properties:
         only_id:
@@ -46163,6 +47007,18 @@ components:
       required:
         - event_key
         - event_time
+      type: object
+    TaskPeople:
+      description: Everyone behind one people column of a task, in the shape of the Data Manager cell entries.
+      properties:
+        people:
+          description: 'One entry per person: user_id, the user fields the Data Manager shows (avatar, initials, username, email, first_name, last_name, last_activity) and, by kind, annotated and review, or reviewed.'
+          items:
+            additionalProperties: {}
+            type: object
+          type: array
+      required:
+        - people
       type: object
     TaskSimple:
       description: |-
