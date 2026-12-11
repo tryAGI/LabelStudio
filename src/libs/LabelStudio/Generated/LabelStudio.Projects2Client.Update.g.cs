@@ -541,7 +541,7 @@ namespace LabelStudio
         /// Description (Public)
         /// </param>
         /// <param name="dmColumnDefaults">
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </param>
         /// <param name="enableEmptyAnnotation">
         /// Allow empty annotations
@@ -568,8 +568,25 @@ namespace LabelStudio
         /// <param name="labelConfig">
         /// Labeling Configuration
         /// </param>
+        /// <param name="lowAgreementDimensions">
+        /// Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+        /// </param>
+        /// <param name="lowAgreementPartialAnnotations">
+        /// On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.<br/>
+        /// Default Value: true
+        /// </param>
+        /// <param name="lowAgreementSource">
+        /// Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.<br/>
+        /// * `overall` - Overall agreement<br/>
+        /// * `any_dimension` - Any dimension<br/>
+        /// * `specific_dimensions` - Specific dimensions<br/>
+        /// Default Value: overall
+        /// </param>
         /// <param name="maxAdditionalAnnotatorsAssignable">
         /// Maximum additional annotators
+        /// </param>
+        /// <param name="maxExtraAnnotations">
+        /// Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
         /// </param>
         /// <param name="maximumAnnotations">
         /// Annotations per task
@@ -689,7 +706,11 @@ namespace LabelStudio
             bool? isPublished = default,
             bool? isSkillAssessment = default,
             string? labelConfig = default,
+            global::System.Collections.Generic.IList<string>? lowAgreementDimensions = default,
+            bool? lowAgreementPartialAnnotations = default,
+            global::LabelStudio.LowAgreementSourceEnum? lowAgreementSource = default,
             int? maxAdditionalAnnotatorsAssignable = default,
+            int? maxExtraAnnotations = default,
             int? maximumAnnotations = default,
             int? minAnnotationsToStartTraining = default,
             string? modelVersion = default,
@@ -756,7 +777,11 @@ namespace LabelStudio
                 IsPublished = isPublished,
                 IsSkillAssessment = isSkillAssessment,
                 LabelConfig = labelConfig,
+                LowAgreementDimensions = lowAgreementDimensions,
+                LowAgreementPartialAnnotations = lowAgreementPartialAnnotations,
+                LowAgreementSource = lowAgreementSource,
                 MaxAdditionalAnnotatorsAssignable = maxAdditionalAnnotatorsAssignable,
+                MaxExtraAnnotations = maxExtraAnnotations,
                 MaximumAnnotations = maximumAnnotations,
                 MinAnnotationsToStartTraining = minAnnotationsToStartTraining,
                 ModelVersion = modelVersion,

@@ -110,6 +110,14 @@ namespace LabelStudio
         public int ProjectsCount { get; set; } = default!;
 
         /// <summary>
+        /// Runtime contract era stamped on this interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </summary>
+        /// <default>default!</default>
+        [global::System.Text.Json.Serialization.JsonPropertyName("runtime_contract_era")]
+        public int RuntimeContractEra { get; set; } = default!;
+
+        /// <summary>
         ///
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("scenarios")]
@@ -200,6 +208,10 @@ namespace LabelStudio
         /// Default Value: 0<br/>
         /// Included only in responses
         /// </param>
+        /// <param name="runtimeContractEra">
+        /// Runtime contract era stamped on this interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </param>
         /// <param name="updatedAt">
         /// Included only in responses
         /// </param>
@@ -226,6 +238,7 @@ namespace LabelStudio
             int id = default!,
             bool isSystem = default!,
             int projectsCount = default!,
+            int runtimeContractEra = default!,
             global::System.DateTime updatedAt = default!)
         {
             this.Artifacts = artifacts;
@@ -243,6 +256,7 @@ namespace LabelStudio
             this.Metadata = metadata;
             this.OutputSchema = outputSchema;
             this.ProjectsCount = projectsCount;
+            this.RuntimeContractEra = runtimeContractEra;
             this.Scenarios = scenarios;
             this.Title = title ?? throw new global::System.ArgumentNullException(nameof(title));
             this.UpdatedAt = updatedAt;
