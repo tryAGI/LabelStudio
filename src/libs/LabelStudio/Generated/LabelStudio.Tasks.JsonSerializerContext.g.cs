@@ -66,8 +66,10 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.TaskDataColumnRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.TaskDataColumnValueTypeEnum), TypeInfoPropertyName = "TaskDataColumnValueTypeEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.TaskDataColumnResult))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.TaskPeople))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiProjectsTasksAssigneesDestroyType), TypeInfoPropertyName = "ApiProjectsTasksAssigneesDestroyType2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiTasksListFields), TypeInfoPropertyName = "ApiTasksListFields2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind), TypeInfoPropertyName = "ApiTasksPeopleRetrieveKind2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiProjectsTasksAssigneesBulkCreateResponse))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::LabelStudio.TaskAssignment>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.DateTime?))]
@@ -88,6 +90,7 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.TaskDataColumnValueTypeEnum?), TypeInfoPropertyName = "NullableTaskDataColumnValueTypeEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiProjectsTasksAssigneesDestroyType?), TypeInfoPropertyName = "NullableApiProjectsTasksAssigneesDestroyType2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiTasksListFields?), TypeInfoPropertyName = "NullableApiTasksListFields2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind?), TypeInfoPropertyName = "NullableApiTasksPeopleRetrieveKind2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<int>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::LabelStudio.LseTaskDraft>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::LabelStudio.LseTaskPrediction>))]
@@ -222,7 +225,11 @@ namespace LabelStudio
 
                     || typeToConvert == typeof(global::LabelStudio.ApiTasksListFields)
 
-                    || typeToConvert == typeof(global::LabelStudio.ApiTasksListFields?);
+                    || typeToConvert == typeof(global::LabelStudio.ApiTasksListFields?)
+
+                    || typeToConvert == typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind)
+
+                    || typeToConvert == typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind?);
             }
 
             public override global::System.Text.Json.Serialization.JsonConverter CreateConverter(
@@ -317,6 +324,16 @@ namespace LabelStudio
                 if (typeToConvert == typeof(global::LabelStudio.ApiTasksListFields?))
                 {
                     return new global::LabelStudio.JsonConverters.ApiTasksListFieldsNullableJsonConverter();
+                }
+
+                if (typeToConvert == typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind))
+                {
+                    return new global::LabelStudio.JsonConverters.ApiTasksPeopleRetrieveKindJsonConverter();
+                }
+
+                if (typeToConvert == typeof(global::LabelStudio.ApiTasksPeopleRetrieveKind?))
+                {
+                    return new global::LabelStudio.JsonConverters.ApiTasksPeopleRetrieveKindNullableJsonConverter();
                 }
                 throw new global::System.NotSupportedException($"No generated enum converter is registered for '{typeToConvert}'.");
             }
