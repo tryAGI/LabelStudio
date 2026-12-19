@@ -165,7 +165,7 @@ namespace LabelStudio
         public string? Description { get; set; }
 
         /// <summary>
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("dm_column_defaults")]
         public global::LabelStudio.PatchedLseProjectUpdateRequestDmColumnDefaults? DmColumnDefaults { get; set; }
@@ -225,10 +225,40 @@ namespace LabelStudio
         public string? LabelConfig { get; set; }
 
         /// <summary>
+        /// Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_dimensions")]
+        public global::System.Collections.Generic.IList<string>? LowAgreementDimensions { get; set; }
+
+        /// <summary>
+        /// On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.<br/>
+        /// Default Value: true
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_partial_annotations")]
+        public bool? LowAgreementPartialAnnotations { get; set; }
+
+        /// <summary>
+        /// Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.<br/>
+        /// * `overall` - Overall agreement<br/>
+        /// * `any_dimension` - Any dimension<br/>
+        /// * `specific_dimensions` - Specific dimensions<br/>
+        /// Default Value: overall
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_source")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::LabelStudio.JsonConverters.LowAgreementSourceEnumJsonConverter))]
+        public global::LabelStudio.LowAgreementSourceEnum? LowAgreementSource { get; set; }
+
+        /// <summary>
         /// Maximum additional annotators
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("max_additional_annotators_assignable")]
         public int? MaxAdditionalAnnotatorsAssignable { get; set; }
+
+        /// <summary>
+        /// Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("max_extra_annotations")]
+        public int? MaxExtraAnnotations { get; set; }
 
         /// <summary>
         /// Annotations per task
@@ -494,7 +524,7 @@ namespace LabelStudio
         /// Description (Public)
         /// </param>
         /// <param name="dmColumnDefaults">
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </param>
         /// <param name="enableEmptyAnnotation">
         /// Allow empty annotations
@@ -521,8 +551,25 @@ namespace LabelStudio
         /// <param name="labelConfig">
         /// Labeling Configuration
         /// </param>
+        /// <param name="lowAgreementDimensions">
+        /// Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+        /// </param>
+        /// <param name="lowAgreementPartialAnnotations">
+        /// On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.<br/>
+        /// Default Value: true
+        /// </param>
+        /// <param name="lowAgreementSource">
+        /// Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.<br/>
+        /// * `overall` - Overall agreement<br/>
+        /// * `any_dimension` - Any dimension<br/>
+        /// * `specific_dimensions` - Specific dimensions<br/>
+        /// Default Value: overall
+        /// </param>
         /// <param name="maxAdditionalAnnotatorsAssignable">
         /// Maximum additional annotators
+        /// </param>
+        /// <param name="maxExtraAnnotations">
+        /// Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
         /// </param>
         /// <param name="maximumAnnotations">
         /// Annotations per task
@@ -640,7 +687,11 @@ namespace LabelStudio
             bool? isPublished,
             bool? isSkillAssessment,
             string? labelConfig,
+            global::System.Collections.Generic.IList<string>? lowAgreementDimensions,
+            bool? lowAgreementPartialAnnotations,
+            global::LabelStudio.LowAgreementSourceEnum? lowAgreementSource,
             int? maxAdditionalAnnotatorsAssignable,
+            int? maxExtraAnnotations,
             int? maximumAnnotations,
             int? minAnnotationsToStartTraining,
             string? modelVersion,
@@ -703,7 +754,11 @@ namespace LabelStudio
             this.IsPublished = isPublished;
             this.IsSkillAssessment = isSkillAssessment;
             this.LabelConfig = labelConfig;
+            this.LowAgreementDimensions = lowAgreementDimensions;
+            this.LowAgreementPartialAnnotations = lowAgreementPartialAnnotations;
+            this.LowAgreementSource = lowAgreementSource;
             this.MaxAdditionalAnnotatorsAssignable = maxAdditionalAnnotatorsAssignable;
+            this.MaxExtraAnnotations = maxExtraAnnotations;
             this.MaximumAnnotations = maximumAnnotations;
             this.MinAnnotationsToStartTraining = minAnnotationsToStartTraining;
             this.ModelVersion = modelVersion;

@@ -51,7 +51,7 @@ namespace LabelStudio
         public int TaskCount { get; set; } = default!;
 
         /// <summary>
-        /// Blueprint name. Must be between 3 and 50 characters long.
+        /// Blueprint name. Must be between 3 and 100 characters long.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -69,7 +69,7 @@ namespace LabelStudio
         /// Project description
         /// </param>
         /// <param name="title">
-        /// Blueprint name. Must be between 3 and 50 characters long.
+        /// Blueprint name. Must be between 3 and 100 characters long.
         /// </param>
         /// <param name="createdAt">
         /// Included only in responses

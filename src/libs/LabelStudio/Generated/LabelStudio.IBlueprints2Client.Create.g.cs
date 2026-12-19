@@ -46,7 +46,7 @@ namespace LabelStudio
         /// Included only in requests
         /// </param>
         /// <param name="title">
-        /// Blueprint name. Must be between 3 and 50 characters long.
+        /// Blueprint name. Must be between 3 and 100 characters long.
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
