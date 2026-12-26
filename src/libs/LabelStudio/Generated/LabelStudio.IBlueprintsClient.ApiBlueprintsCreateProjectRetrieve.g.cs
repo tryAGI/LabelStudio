@@ -5,8 +5,8 @@ namespace LabelStudio
     public partial interface IBlueprintsClient
     {
         /// <summary>
-        /// Create project from blueprint<br/>
-        /// Create a new project from an existing blueprint. On success, user is redirected to the new project with a 302.
+        /// Confirm creating project from blueprint<br/>
+        /// Render a CSRF-protected confirmation page for creating a project from a blueprint, or redirect unauthenticated visitors to trial signup. Never mutates server state.
         /// </summary>
         /// <param name="shareId"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -17,8 +17,8 @@ namespace LabelStudio
             global::LabelStudio.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// Create project from blueprint<br/>
-        /// Create a new project from an existing blueprint. On success, user is redirected to the new project with a 302.
+        /// Confirm creating project from blueprint<br/>
+        /// Render a CSRF-protected confirmation page for creating a project from a blueprint, or redirect unauthenticated visitors to trial signup. Never mutates server state.
         /// </summary>
         /// <param name="shareId"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

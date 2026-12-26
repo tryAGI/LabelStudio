@@ -139,6 +139,14 @@ namespace LabelStudio
         public global::System.Collections.Generic.Dictionary<string, global::LabelStudio.ControlTagWeight>? ControlWeights { get; set; }
 
         /// <summary>
+        /// Courses replace Annotation and Reviewer Instructions on this project. Changed through the learning-assignments courses-enabled endpoint.<br/>
+        /// Included only in responses
+        /// </summary>
+        /// <default>default!</default>
+        [global::System.Text.Json.Serialization.JsonPropertyName("courses_enabled")]
+        public bool CoursesEnabled { get; set; } = default!;
+
+        /// <summary>
         /// Included only in responses
         /// </summary>
         /// <default>default!</default>
@@ -168,6 +176,21 @@ namespace LabelStudio
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("custom_interface_params")]
         public object? CustomInterfaceParams { get; set; }
+
+        /// <summary>
+        /// Runtime contract era for the project custom interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("custom_interface_runtime_contract_era")]
+        public int? CustomInterfaceRuntimeContractEra { get; set; }
+
+        /// <summary>
+        /// Whether the saved interface code reads the partialScope prop, so it can ask only the questions in a partial annotation's scope.<br/>
+        /// Included only in responses
+        /// </summary>
+        /// <default>default!</default>
+        [global::System.Text.Json.Serialization.JsonPropertyName("custom_interface_uses_partial_scope")]
+        public bool CustomInterfaceUsesPartialScope { get; set; } = default!;
 
         /// <summary>
         /// Plugins
@@ -202,7 +225,7 @@ namespace LabelStudio
         public object DmColumnAccess { get; set; } = default!;
 
         /// <summary>
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("dm_column_defaults")]
         public global::LabelStudio.LseProjectResponseDmColumnDefaults? DmColumnDefaults { get; set; }
@@ -252,6 +275,22 @@ namespace LabelStudio
         /// <default>default!</default>
         [global::System.Text.Json.Serialization.JsonPropertyName("ground_truth_number")]
         public int GroundTruthNumber { get; set; } = default!;
+
+        /// <summary>
+        /// Annotation Instructions hold readable content (not empty or only empty HTML)<br/>
+        /// Included only in responses
+        /// </summary>
+        /// <default>default!</default>
+        [global::System.Text.Json.Serialization.JsonPropertyName("has_annotation_instructions")]
+        public bool HasAnnotationInstructions { get; set; } = default!;
+
+        /// <summary>
+        /// Review Instructions hold readable content (not empty or only empty HTML)<br/>
+        /// Included only in responses
+        /// </summary>
+        /// <default>default!</default>
+        [global::System.Text.Json.Serialization.JsonPropertyName("has_review_instructions")]
+        public bool HasReviewInstructions { get; set; } = default!;
 
         /// <summary>
         /// Included only in responses
@@ -305,10 +344,40 @@ namespace LabelStudio
         public string? LabelConfig { get; set; }
 
         /// <summary>
+        /// Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_dimensions")]
+        public global::System.Collections.Generic.IList<string>? LowAgreementDimensions { get; set; }
+
+        /// <summary>
+        /// On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.<br/>
+        /// Default Value: true
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_partial_annotations")]
+        public bool? LowAgreementPartialAnnotations { get; set; }
+
+        /// <summary>
+        /// Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.<br/>
+        /// * `overall` - Overall agreement<br/>
+        /// * `any_dimension` - Any dimension<br/>
+        /// * `specific_dimensions` - Specific dimensions<br/>
+        /// Default Value: overall
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("low_agreement_source")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::LabelStudio.JsonConverters.LowAgreementSourceEnumJsonConverter))]
+        public global::LabelStudio.LowAgreementSourceEnum? LowAgreementSource { get; set; }
+
+        /// <summary>
         /// Maximum additional annotators
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("max_additional_annotators_assignable")]
         public int? MaxAdditionalAnnotatorsAssignable { get; set; }
+
+        /// <summary>
+        /// Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("max_extra_annotations")]
+        public int? MaxExtraAnnotations { get; set; }
 
         /// <summary>
         /// Annotations per task
@@ -735,6 +804,10 @@ namespace LabelStudio
         /// <param name="customInterfaceCode"></param>
         /// <param name="customInterfaceCompiled"></param>
         /// <param name="customInterfaceParams"></param>
+        /// <param name="customInterfaceRuntimeContractEra">
+        /// Runtime contract era for the project custom interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </param>
         /// <param name="customScript">
         /// Plugins
         /// </param>
@@ -748,7 +821,7 @@ namespace LabelStudio
         /// Description (Public)
         /// </param>
         /// <param name="dmColumnDefaults">
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </param>
         /// <param name="duplicationDone">
         /// Default Value: false
@@ -780,8 +853,25 @@ namespace LabelStudio
         /// <param name="labelConfig">
         /// Labeling Configuration
         /// </param>
+        /// <param name="lowAgreementDimensions">
+        /// Names of the dimensions Low Agreement Resolution counts when low_agreement_source is specific_dimensions.
+        /// </param>
+        /// <param name="lowAgreementPartialAnnotations">
+        /// On Interfaces projects with a dimension source, an additional annotator from Low Agreement Resolution is asked only the dimensions still below agreement_threshold. Off: they answer every question. Only applies when the interface code uses the partialScope prop.<br/>
+        /// Default Value: true
+        /// </param>
+        /// <param name="lowAgreementSource">
+        /// Which agreement Low Agreement Resolution compares with agreement_threshold: overall agreement, the lowest of any dimension, or the lowest of the dimensions in low_agreement_dimensions.<br/>
+        /// * `overall` - Overall agreement<br/>
+        /// * `any_dimension` - Any dimension<br/>
+        /// * `specific_dimensions` - Specific dimensions<br/>
+        /// Default Value: overall
+        /// </param>
         /// <param name="maxAdditionalAnnotatorsAssignable">
         /// Maximum additional annotators
+        /// </param>
+        /// <param name="maxExtraAnnotations">
+        /// Maximum extra annotations Low Agreement Resolution can add to the project, beyond each task's Annotations per task. Null means no limit.
         /// </param>
         /// <param name="maximumAnnotations">
         /// Annotations per task
@@ -901,7 +991,15 @@ namespace LabelStudio
         /// Flag to detect is project ready for bulk annotation<br/>
         /// Included only in responses
         /// </param>
+        /// <param name="coursesEnabled">
+        /// Courses replace Annotation and Reviewer Instructions on this project. Changed through the learning-assignments courses-enabled endpoint.<br/>
+        /// Included only in responses
+        /// </param>
         /// <param name="createdAt">
+        /// Included only in responses
+        /// </param>
+        /// <param name="customInterfaceUsesPartialScope">
+        /// Whether the saved interface code reads the partialScope prop, so it can ask only the questions in a partial annotation's scope.<br/>
         /// Included only in responses
         /// </param>
         /// <param name="dmColumnAccess">
@@ -914,6 +1012,14 @@ namespace LabelStudio
         /// </param>
         /// <param name="groundTruthNumber">
         /// Honeypot annotation number in project<br/>
+        /// Included only in responses
+        /// </param>
+        /// <param name="hasAnnotationInstructions">
+        /// Annotation Instructions hold readable content (not empty or only empty HTML)<br/>
+        /// Included only in responses
+        /// </param>
+        /// <param name="hasReviewInstructions">
+        /// Review Instructions hold readable content (not empty or only empty HTML)<br/>
         /// Included only in responses
         /// </param>
         /// <param name="id">
@@ -1001,6 +1107,7 @@ namespace LabelStudio
             string? customInterfaceCode,
             string? customInterfaceCompiled,
             object? customInterfaceParams,
+            int? customInterfaceRuntimeContractEra,
             string? customScript,
             int? customTaskLockTtl,
             object? dataTypes,
@@ -1017,7 +1124,11 @@ namespace LabelStudio
             bool? isPublished,
             bool? isSkillAssessment,
             string? labelConfig,
+            global::System.Collections.Generic.IList<string>? lowAgreementDimensions,
+            bool? lowAgreementPartialAnnotations,
+            global::LabelStudio.LowAgreementSourceEnum? lowAgreementSource,
             int? maxAdditionalAnnotatorsAssignable,
+            int? maxExtraAnnotations,
             int? maximumAnnotations,
             int? minAnnotationsToStartTraining,
             string? modelVersion,
@@ -1056,10 +1167,14 @@ namespace LabelStudio
             bool allowStream = default!,
             bool configHasControlTags = default!,
             bool configSuitableForBulkAnnotation = default!,
+            bool coursesEnabled = default!,
             global::System.DateTime createdAt = default!,
+            bool customInterfaceUsesPartialScope = default!,
             object dmColumnAccess = default!,
             int finishedTaskNumber = default!,
             int groundTruthNumber = default!,
+            bool hasAnnotationInstructions = default!,
+            bool hasReviewInstructions = default!,
             int id = default!,
             bool isDimensionsEnabled = default!,
             global::System.Collections.Generic.IList<object> members = default!,
@@ -1097,11 +1212,14 @@ namespace LabelStudio
             this.ConfigHasControlTags = configHasControlTags;
             this.ConfigSuitableForBulkAnnotation = configSuitableForBulkAnnotation;
             this.ControlWeights = controlWeights;
+            this.CoursesEnabled = coursesEnabled;
             this.CreatedAt = createdAt;
             this.CreatedBy = createdBy;
             this.CustomInterfaceCode = customInterfaceCode;
             this.CustomInterfaceCompiled = customInterfaceCompiled;
             this.CustomInterfaceParams = customInterfaceParams;
+            this.CustomInterfaceRuntimeContractEra = customInterfaceRuntimeContractEra;
+            this.CustomInterfaceUsesPartialScope = customInterfaceUsesPartialScope;
             this.CustomScript = customScript;
             this.CustomTaskLockTtl = customTaskLockTtl;
             this.DataTypes = dataTypes;
@@ -1115,6 +1233,8 @@ namespace LabelStudio
             this.ExpertInstruction = expertInstruction;
             this.FinishedTaskNumber = finishedTaskNumber;
             this.GroundTruthNumber = groundTruthNumber;
+            this.HasAnnotationInstructions = hasAnnotationInstructions;
+            this.HasReviewInstructions = hasReviewInstructions;
             this.Id = id;
             this.InputSchema = inputSchema;
             this.InternalDescription = internalDescription;
@@ -1123,7 +1243,11 @@ namespace LabelStudio
             this.IsPublished = isPublished;
             this.IsSkillAssessment = isSkillAssessment;
             this.LabelConfig = labelConfig;
+            this.LowAgreementDimensions = lowAgreementDimensions;
+            this.LowAgreementPartialAnnotations = lowAgreementPartialAnnotations;
+            this.LowAgreementSource = lowAgreementSource;
             this.MaxAdditionalAnnotatorsAssignable = maxAdditionalAnnotatorsAssignable;
+            this.MaxExtraAnnotations = maxExtraAnnotations;
             this.MaximumAnnotations = maximumAnnotations;
             this.Members = members;
             this.MembersCount = membersCount;

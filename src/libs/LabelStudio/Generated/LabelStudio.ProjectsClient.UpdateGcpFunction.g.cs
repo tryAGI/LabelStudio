@@ -478,10 +478,10 @@ namespace LabelStudio
         /// The Python code for the custom metric function.
         /// </param>
         /// <param name="project">
-        /// The GCP project ID. Uses default if not provided.
+        /// Ignored. The Cloud Function project is the server-configured custom-metric project.
         /// </param>
         /// <param name="region">
-        /// The GCP region for the Cloud Function. Uses default if not provided.
+        /// Ignored. The Cloud Function region is the server-configured custom-metric region.
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>

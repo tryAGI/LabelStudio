@@ -83,7 +83,7 @@ namespace LabelStudio
         public string? Description { get; set; }
 
         /// <summary>
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("dm_column_defaults")]
         public global::LabelStudio.LseProjectCreateRequestDmColumnDefaults? DmColumnDefaults { get; set; }
@@ -324,7 +324,7 @@ namespace LabelStudio
         /// Description (Public)
         /// </param>
         /// <param name="dmColumnDefaults">
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </param>
         /// <param name="enableEmptyAnnotation">
         /// Allow annotators to submit empty annotations

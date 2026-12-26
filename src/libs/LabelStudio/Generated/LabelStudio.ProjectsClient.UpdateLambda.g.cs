@@ -478,10 +478,10 @@ namespace LabelStudio
         /// The Python code for the custom metric function.
         /// </param>
         /// <param name="region">
-        /// The AWS region for the Lambda function. Uses default if not provided.
+        /// Ignored. The Lambda region is the server-configured custom-metric region.
         /// </param>
         /// <param name="role">
-        /// The AWS IAM role ARN for the Lambda function. Uses default if not provided.
+        /// Ignored. The Lambda execution role is the server-configured custom-metric role.
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
