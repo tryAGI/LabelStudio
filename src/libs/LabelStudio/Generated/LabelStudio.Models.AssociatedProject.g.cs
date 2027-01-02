@@ -19,7 +19,7 @@ namespace LabelStudio
         public int Id { get; set; } = default!;
 
         /// <summary>
-        /// Project name. Must be between 3 and 50 characters long.
+        /// Project name. Must be between 3 and 100 characters long.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -34,7 +34,7 @@ namespace LabelStudio
         /// Initializes a new instance of the <see cref="AssociatedProject" /> class.
         /// </summary>
         /// <param name="title">
-        /// Project name. Must be between 3 and 50 characters long.
+        /// Project name. Must be between 3 and 100 characters long.
         /// </param>
         /// <param name="id">
         /// Included only in responses

@@ -15,6 +15,14 @@ namespace LabelStudio
         /// <summary>
         ///
         /// </summary>
+        Results,
+        /// <summary>
+        ///
+        /// </summary>
+        Status,
+        /// <summary>
+        ///
+        /// </summary>
         TaskOnly,
     }
 
@@ -31,6 +39,8 @@ namespace LabelStudio
             return value switch
             {
                 ApiTasksListFields.All => "all",
+                ApiTasksListFields.Results => "results",
+                ApiTasksListFields.Status => "status",
                 ApiTasksListFields.TaskOnly => "task_only",
                 _ => throw new global::System.ArgumentOutOfRangeException(nameof(value), value, null),
             };
@@ -43,6 +53,8 @@ namespace LabelStudio
             return value switch
             {
                 "all" => ApiTasksListFields.All,
+                "results" => ApiTasksListFields.Results,
+                "status" => ApiTasksListFields.Status,
                 "task_only" => ApiTasksListFields.TaskOnly,
                 _ => null,
             };

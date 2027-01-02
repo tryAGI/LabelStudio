@@ -86,6 +86,13 @@ namespace LabelStudio
         public object? CustomInterfaceParams { get; set; }
 
         /// <summary>
+        /// Runtime contract era for the project custom interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("custom_interface_runtime_contract_era")]
+        public int? CustomInterfaceRuntimeContractEra { get; set; }
+
+        /// <summary>
         /// Description (Public)
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("description")]
@@ -100,7 +107,7 @@ namespace LabelStudio
         public object DmColumnAccess { get; set; } = default!;
 
         /// <summary>
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("dm_column_defaults")]
         public global::LabelStudio.LseProjectCreateDmColumnDefaults? DmColumnDefaults { get; set; }
@@ -419,11 +426,15 @@ namespace LabelStudio
         /// <param name="customInterfaceCode"></param>
         /// <param name="customInterfaceCompiled"></param>
         /// <param name="customInterfaceParams"></param>
+        /// <param name="customInterfaceRuntimeContractEra">
+        /// Runtime contract era for the project custom interface (defaults to 1 when unstamped).<br/>
+        /// Included only in responses
+        /// </param>
         /// <param name="description">
         /// Description (Public)
         /// </param>
         /// <param name="dmColumnDefaults">
-        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (shared order, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
+        /// Soft Data Manager column visibility and order defaults. Returned on project reads for every role so Data Manager can apply them at runtime; Managers and above may set this. explore is the main grid (order for Managers+ and Reviewers, optional order_by_role.AN for Annotators, role-keyed visible lists). labeling is reserved for independent Quick View defaults. On update, omitted surfaces keep their stored values; send null to clear both surfaces.
         /// </param>
         /// <param name="enableEmptyAnnotation">
         /// Allow annotators to submit empty annotations
@@ -580,6 +591,7 @@ namespace LabelStudio
             string? customInterfaceCode,
             string? customInterfaceCompiled,
             object? customInterfaceParams,
+            int? customInterfaceRuntimeContractEra,
             string? description,
             global::LabelStudio.LseProjectCreateDmColumnDefaults? dmColumnDefaults,
             bool? enableEmptyAnnotation,
@@ -642,6 +654,7 @@ namespace LabelStudio
             this.CustomInterfaceCode = customInterfaceCode;
             this.CustomInterfaceCompiled = customInterfaceCompiled;
             this.CustomInterfaceParams = customInterfaceParams;
+            this.CustomInterfaceRuntimeContractEra = customInterfaceRuntimeContractEra;
             this.Description = description;
             this.DmColumnAccess = dmColumnAccess;
             this.DmColumnDefaults = dmColumnDefaults;

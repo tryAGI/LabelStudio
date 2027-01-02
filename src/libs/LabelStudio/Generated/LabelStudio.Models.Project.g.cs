@@ -291,7 +291,7 @@ namespace LabelStudio
         public int TaskNumber { get; set; } = default!;
 
         /// <summary>
-        /// Project name. Must be between 3 and 50 characters long.
+        /// Project name. Must be between 3 and 100 characters long.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -398,7 +398,7 @@ namespace LabelStudio
         /// Task data credentials: password
         /// </param>
         /// <param name="title">
-        /// Project name. Must be between 3 and 50 characters long.
+        /// Project name. Must be between 3 and 100 characters long.
         /// </param>
         /// <param name="configHasControlTags">
         /// Flag to detect is project ready for labeling<br/>

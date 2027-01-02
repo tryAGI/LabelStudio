@@ -11,6 +11,13 @@ namespace LabelStudio
     public sealed partial class Annotation
     {
         /// <summary>
+        /// Names of the dimensions the annotator was asked, for a partial annotation. Null for a full annotation<br/>
+        /// Included only in responses
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("asked_dimensions")]
+        public global::System.Collections.Generic.IList<string>? AskedDimensions { get; set; }
+
+        /// <summary>
         /// Annotation was created in bulk mode
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("bulk_created")]
@@ -101,6 +108,13 @@ namespace LabelStudio
         public double? LeadTime { get; set; }
 
         /// <summary>
+        /// For a partial annotation, the answers it was given pre-selected and locked, as result items. Never part of the result. Null when none<br/>
+        /// Included only in responses
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("locked_answers")]
+        public global::System.Collections.Generic.IList<object>? LockedAnswers { get; set; }
+
+        /// <summary>
         /// Points to the parent annotation from which this annotation was created
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("parent_annotation")]
@@ -166,6 +180,10 @@ namespace LabelStudio
         /// <summary>
         /// Initializes a new instance of the <see cref="Annotation" /> class.
         /// </summary>
+        /// <param name="askedDimensions">
+        /// Names of the dimensions the annotator was asked, for a partial annotation. Null for a full annotation<br/>
+        /// Included only in responses
+        /// </param>
         /// <param name="bulkCreated">
         /// Annotation was created in bulk mode
         /// </param>
@@ -197,6 +215,10 @@ namespace LabelStudio
         /// </param>
         /// <param name="leadTime">
         /// How much time it took to annotate the task
+        /// </param>
+        /// <param name="lockedAnswers">
+        /// For a partial annotation, the answers it was given pre-selected and locked, as result items. Never part of the result. Null when none<br/>
+        /// Included only in responses
         /// </param>
         /// <param name="parentAnnotation">
         /// Points to the parent annotation from which this annotation was created
@@ -245,6 +267,7 @@ namespace LabelStudio
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
         public Annotation(
+            global::System.Collections.Generic.IList<string>? askedDimensions,
             bool? bulkCreated,
             int? completedBy,
             global::System.DateTime? draftCreatedAt,
@@ -253,6 +276,7 @@ namespace LabelStudio
             global::LabelStudio.AnnotationHistoryActionEnum? lastAction,
             int? lastCreatedBy,
             double? leadTime,
+            global::System.Collections.Generic.IList<object>? lockedAnswers,
             int? parentAnnotation,
             int? parentPrediction,
             int? project,
@@ -267,6 +291,7 @@ namespace LabelStudio
             string state = default!,
             global::System.DateTime updatedAt = default!)
         {
+            this.AskedDimensions = askedDimensions;
             this.BulkCreated = bulkCreated;
             this.CompletedBy = completedBy;
             this.CreatedAgo = createdAgo;
@@ -279,6 +304,7 @@ namespace LabelStudio
             this.LastAction = lastAction;
             this.LastCreatedBy = lastCreatedBy;
             this.LeadTime = leadTime;
+            this.LockedAnswers = lockedAnswers;
             this.ParentAnnotation = parentAnnotation;
             this.ParentPrediction = parentPrediction;
             this.Project = project;

@@ -16,13 +16,13 @@ namespace LabelStudio
         public required string Code { get; set; }
 
         /// <summary>
-        /// The GCP project ID. Uses default if not provided.
+        /// Ignored. The Cloud Function project is the server-configured custom-metric project.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("project")]
         public string? Project { get; set; }
 
         /// <summary>
-        /// The GCP region for the Cloud Function. Uses default if not provided.
+        /// Ignored. The Cloud Function region is the server-configured custom-metric region.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("region")]
         public string? Region { get; set; }
@@ -40,10 +40,10 @@ namespace LabelStudio
         /// The Python code for the custom metric function.
         /// </param>
         /// <param name="project">
-        /// The GCP project ID. Uses default if not provided.
+        /// Ignored. The Cloud Function project is the server-configured custom-metric project.
         /// </param>
         /// <param name="region">
-        /// The GCP region for the Cloud Function. Uses default if not provided.
+        /// Ignored. The Cloud Function region is the server-configured custom-metric region.
         /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]

@@ -21,7 +21,7 @@ namespace LabelStudio
         public global::System.Collections.Generic.IList<int>? TaskIds { get; set; }
 
         /// <summary>
-        /// Blueprint name. Must be between 3 and 50 characters long.
+        /// Blueprint name. Must be between 3 and 100 characters long.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -42,7 +42,7 @@ namespace LabelStudio
         /// Included only in requests
         /// </param>
         /// <param name="title">
-        /// Blueprint name. Must be between 3 and 50 characters long.
+        /// Blueprint name. Must be between 3 and 100 characters long.
         /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
