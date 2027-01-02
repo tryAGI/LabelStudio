@@ -209,7 +209,7 @@ namespace LabelStudio
                     {
                         __response = await HttpClient.SendAsync(
                 request: __httpRequest,
-                completionOption: global::System.Net.Http.HttpCompletionOption.ResponseContentRead,
+                completionOption: global::LabelStudio.AutoSDKRequestOptionsSupport.GetCompletionOption(clientOptions: Options, requestOptions: requestOptions, fallbackValue: global::System.Net.Http.HttpCompletionOption.ResponseContentRead),
                 cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
                     }
                     catch (global::System.Net.Http.HttpRequestException __exception)
@@ -250,6 +250,26 @@ namespace LabelStudio
                             retryDelay: __retryDelay,
                             cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
                         continue;
+                    }
+
+                    if (__response != null &&
+                        (requestOptions?.OnResponseHeadersAsync is not null ||
+                         Options.OnResponseHeadersAsync is not null))
+                    {
+                        try
+                        {
+                            await global::LabelStudio.AutoSDKRequestOptionsSupport.OnResponseHeadersAsync(
+                                clientOptions: Options,
+                                requestOptions: requestOptions,
+                                response: __response,
+                                cancellationToken: __effectiveCancellationToken).ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            __response.Dispose();
+                            __response = null;
+                            throw;
+                        }
                     }
 
                     if (__response != null &&
@@ -478,10 +498,10 @@ namespace LabelStudio
         /// The Python code for the custom metric function.
         /// </param>
         /// <param name="region">
-        /// The AWS region for the Lambda function. Uses default if not provided.
+        /// Ignored. The Lambda region is the server-configured custom-metric region.
         /// </param>
         /// <param name="role">
-        /// The AWS IAM role ARN for the Lambda function. Uses default if not provided.
+        /// Ignored. The Lambda execution role is the server-configured custom-metric role.
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>

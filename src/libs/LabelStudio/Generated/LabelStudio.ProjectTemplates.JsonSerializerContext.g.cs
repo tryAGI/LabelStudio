@@ -15,12 +15,12 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(string[]))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Text.Json.JsonElement?))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(string))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<string>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.DateTime))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(int))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(object))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.AgreementMethodologyEnum), TypeInfoPropertyName = "AgreementMethodologyEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(bool))]
-    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<string>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<object>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.AnnotatorEvaluationMetricEnum), TypeInfoPropertyName = "AnnotatorEvaluationMetricEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.AssignmentSettings))]
@@ -28,6 +28,7 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ControlTagWeight))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.UserSimple))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.IList<string>>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LowAgreementSourceEnum), TypeInfoPropertyName = "LowAgreementSourceEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ReviewSettings))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ProjectSamplingEnum), TypeInfoPropertyName = "ProjectSamplingEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.SkipQueueEnum), TypeInfoPropertyName = "SkipQueueEnum2")]
@@ -40,7 +41,9 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProject))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProjectDmColumnDefaults))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProjectDmColumnDefaultsExplore))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProjectDmColumnDefaultsExploreOrderByRole))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProjectDmColumnDefaultsLabeling))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LseProjectDmColumnDefaultsLabelingOrderByRole))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.PatchedProjectTemplateRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ProjectTemplate))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ProjectTemplateRequest))]
@@ -54,6 +57,7 @@ namespace LabelStudio
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.AgreementMethodologyEnum?), TypeInfoPropertyName = "NullableAgreementMethodologyEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(bool?))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.AnnotatorEvaluationMetricEnum?), TypeInfoPropertyName = "NullableAnnotatorEvaluationMetricEnum2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.LowAgreementSourceEnum?), TypeInfoPropertyName = "NullableLowAgreementSourceEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.ProjectSamplingEnum?), TypeInfoPropertyName = "NullableProjectSamplingEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.SkipQueueEnum?), TypeInfoPropertyName = "NullableSkipQueueEnum2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::LabelStudio.StateSourceEnum?), TypeInfoPropertyName = "NullableStateSourceEnum2")]
@@ -166,6 +170,10 @@ namespace LabelStudio
 
                     || typeToConvert == typeof(global::LabelStudio.LabelStreamTaskDistributionEnum?)
 
+                    || typeToConvert == typeof(global::LabelStudio.LowAgreementSourceEnum)
+
+                    || typeToConvert == typeof(global::LabelStudio.LowAgreementSourceEnum?)
+
                     || typeToConvert == typeof(global::LabelStudio.ProjectSamplingEnum)
 
                     || typeToConvert == typeof(global::LabelStudio.ProjectSamplingEnum?)
@@ -227,6 +235,16 @@ namespace LabelStudio
                 if (typeToConvert == typeof(global::LabelStudio.LabelStreamTaskDistributionEnum?))
                 {
                     return new global::LabelStudio.JsonConverters.LabelStreamTaskDistributionEnumNullableJsonConverter();
+                }
+
+                if (typeToConvert == typeof(global::LabelStudio.LowAgreementSourceEnum))
+                {
+                    return new global::LabelStudio.JsonConverters.LowAgreementSourceEnumJsonConverter();
+                }
+
+                if (typeToConvert == typeof(global::LabelStudio.LowAgreementSourceEnum?))
+                {
+                    return new global::LabelStudio.JsonConverters.LowAgreementSourceEnumNullableJsonConverter();
                 }
 
                 if (typeToConvert == typeof(global::LabelStudio.ProjectSamplingEnum))
